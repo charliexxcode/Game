@@ -1,0 +1,1785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Gaming System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        
+        .slide-in {
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateY(-20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .pulse-dot {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .bounce-in {
+            animation: bounceIn 0.6s ease-out;
+        }
+        
+        @keyframes bounceIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.05); }
+            70% { transform: scale(0.9); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .shake {
+            animation: shake 0.5s ease-in-out;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        
+        .crown-icon {
+            width: 20px;
+            height: 20px;
+            background: linear-gradient(45deg, #fbbf24, #f59e0b);
+            border-radius: 4px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 8px;
+        }
+        
+        .member-icon {
+            width: 16px;
+            height: 16px;
+            background: linear-gradient(45deg, #3b82f6, #1d4ed8);
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+        }
+        
+        .queue-badge {
+            animation: queuePulse 2s infinite;
+        }
+        
+        @keyframes queuePulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        .hover-glow:hover {
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.5);
+            transform: translateY(-2px);
+            transition: all 0.3s ease;
+        }
+        
+        .button-press:active {
+            transform: scale(0.95);
+            transition: transform 0.1s ease;
+        }
+        
+        .smooth-transition {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .gradient-border {
+            background: linear-gradient(45deg, #3b82f6, #8b5cf6, #06b6d4);
+            background-size: 300% 300%;
+            animation: gradientShift 3s ease infinite;
+        }
+        
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        
+        .notification-enter {
+            animation: notificationEnter 0.5s ease-out;
+        }
+        
+        @keyframes notificationEnter {
+            from { 
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to { 
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        .live-update {
+            animation: liveUpdate 0.3s ease-in-out;
+        }
+        
+        @keyframes liveUpdate {
+            0% { background-color: rgba(34, 197, 94, 0.2); }
+            100% { background-color: transparent; }
+        }
+        
+        .countdown-urgent {
+            animation: countdownUrgent 1s infinite;
+        }
+        
+        @keyframes countdownUrgent {
+            0%, 100% { color: #ef4444; }
+            50% { color: #fbbf24; }
+        }
+        
+        .game-starting {
+            animation: gameStarting 2s infinite;
+        }
+        
+        @keyframes gameStarting {
+            0%, 100% { 
+                background: linear-gradient(45deg, #10b981, #059669);
+                transform: scale(1);
+            }
+            50% { 
+                background: linear-gradient(45deg, #059669, #047857);
+                transform: scale(1.05);
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-purple-900 via-blue-900 to-indigo-900 min-h-screen text-white">
+    <!-- Live Notification Container -->
+    <div id="notificationContainer" class="fixed top-4 right-4 z-50 space-y-2 max-w-sm">
+        <!-- Notifications will appear here -->
+    </div>
+    
+    <!-- Auth Container -->
+    <div id="authContainer" class="min-h-screen flex items-center justify-center p-4">
+        <div class="glass-effect rounded-2xl p-8 w-full max-w-md slide-in">
+            <div class="text-center mb-8">
+                <h1 class="text-3xl font-bold mb-2">Welcome</h1>
+                <p class="text-gray-300">Join our live gaming community</p>
+            </div>
+            
+            <!-- Auth Toggle -->
+            <div class="flex mb-6 bg-gray-800 rounded-lg p-1">
+                <button id="loginTab" class="flex-1 py-2 px-4 rounded-md bg-blue-600 text-white transition-all">Login</button>
+                <button id="signupTab" class="flex-1 py-2 px-4 rounded-md text-gray-300 transition-all">Sign Up</button>
+            </div>
+            
+            <!-- Login Form -->
+            <form id="loginForm" class="space-y-4">
+                <div id="loginError" class="hidden bg-red-600 text-white p-3 rounded-lg text-sm"></div>
+                <div>
+                    <input type="text" id="loginUsername" placeholder="Username" class="w-full p-3 bg-gray-800 rounded-lg border border-gray-700 focus:border-blue-500 focus:outline-none transition-colors">
+                </div>
+                <div>
+                    <input type="password" id="loginPassword" placeholder="Password" class="w-full p-3 bg-gray-800 rounded-lg border border-gray-700 focus:border-blue-500 focus:outline-none transition-colors">
+                </div>
+                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 py-3 rounded-lg font-semibold smooth-transition hover-glow button-press">Login</button>
+            </form>
+            
+            <!-- Signup Form -->
+            <form id="signupForm" class="space-y-4 hidden">
+                <div id="signupError" class="hidden bg-red-600 text-white p-3 rounded-lg text-sm"></div>
+                <div>
+                    <input type="text" id="signupUsername" placeholder="Username" class="w-full p-3 bg-gray-800 rounded-lg border border-gray-700 focus:border-blue-500 focus:outline-none transition-colors">
+                    <div id="usernameStatus" class="text-sm mt-1 h-5"></div>
+                </div>
+                <div>
+                    <input type="password" id="signupPassword" placeholder="Secure Password" class="w-full p-3 bg-gray-800 rounded-lg border border-gray-700 focus:border-blue-500 focus:outline-none transition-colors">
+                    <div id="passwordStatus" class="text-sm mt-1 h-5"></div>
+                </div>
+                <div class="flex items-start space-x-3">
+                    <input type="checkbox" id="agreeRules" class="mt-1 w-4 h-4 text-blue-600 bg-gray-800 border-gray-600 rounded focus:ring-blue-500">
+                    <label for="agreeRules" class="text-sm">
+                        I agree to the <button type="button" id="rulesLink" class="text-blue-400 underline hover:text-blue-300">Terms and Rules</button>
+                    </label>
+                </div>
+                <button type="submit" id="signupBtn" class="w-full bg-green-600 hover:bg-green-700 py-3 rounded-lg font-semibold smooth-transition hover-glow button-press opacity-50 cursor-not-allowed" disabled>Create Account</button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Main App Container -->
+    <div id="appContainer" class="hidden min-h-screen">
+        <!-- Header -->
+        <header class="glass-effect p-4 mb-6">
+            <div class="flex justify-between items-center max-w-6xl mx-auto">
+                <h1 class="text-2xl font-bold">Live Gaming System</h1>
+                <div class="flex items-center space-x-4">
+                    <div class="flex items-center space-x-2">
+                        <div class="w-3 h-3 bg-green-500 rounded-full pulse-dot"></div>
+                        <span id="currentUser" class="text-gray-300"></span>
+                    </div>
+                    <div id="ownerPanel" class="hidden">
+                        <button id="adminBtn" class="bg-red-600 hover:bg-red-700 px-4 py-2 rounded-lg text-sm font-semibold smooth-transition hover-glow button-press gradient-border">Admin Panel</button>
+                    </div>
+                    <button id="logoutBtn" class="bg-gray-600 hover:bg-gray-700 px-4 py-2 rounded-lg text-sm smooth-transition hover-glow button-press">Logout</button>
+                </div>
+            </div>
+        </header>
+        
+        <!-- Main Content -->
+        <main class="max-w-6xl mx-auto p-4 pb-24">
+            <!-- Home Page -->
+            <div id="homePage" class="page">
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="glass-effect rounded-2xl p-6 border-2 border-blue-500/20 hover:border-blue-500/40 transition-all duration-300">
+                        <h2 class="text-xl font-semibold mb-4 flex items-center bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
+                            <div class="w-3 h-3 bg-green-500 rounded-full pulse-dot mr-3"></div>
+                            Live Users (<span id="userCount" class="text-green-400">0</span>)
+                        </h2>
+                        <div id="liveUsers" class="space-y-2 max-h-64 overflow-y-auto">
+                            <!-- Users will be populated here -->
+                        </div>
+                    </div>
+                    
+                    <div class="glass-effect rounded-2xl p-6 border-2 border-green-500/20 hover:border-green-500/40 transition-all duration-300">
+                        <h2 class="text-xl font-semibold mb-4 bg-gradient-to-r from-green-400 to-blue-400 bg-clip-text text-transparent">System Status</h2>
+                        <div class="space-y-3">
+                            <div class="flex justify-between">
+                                <span>Server Status</span>
+                                <span class="text-green-400 flex items-center">
+                                    <div class="w-2 h-2 bg-green-500 rounded-full pulse-dot mr-2"></div>
+                                    Online
+                                </span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Active Sessions</span>
+                                <span id="activeSessions">0</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Uptime</span>
+                                <span id="uptime">00:00:00</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Games Today</span>
+                                <span id="gamesToday">0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Recent Activity -->
+                <div class="glass-effect rounded-2xl p-6 mt-6 border-2 border-purple-500/20 hover:border-purple-500/40 transition-all duration-300">
+                    <h2 class="text-xl font-semibold mb-4 bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">Recent Activity</h2>
+                    <div id="recentActivity" class="space-y-2 max-h-48 overflow-y-auto">
+                        <!-- Activity will be populated here -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Leaderboard Page -->
+            <div id="leaderboardPage" class="page hidden">
+                <div class="glass-effect rounded-2xl p-6 border-2 border-yellow-500/20 hover:border-yellow-500/40 transition-all duration-300">
+                    <h2 class="text-2xl font-semibold mb-6 bg-gradient-to-r from-yellow-400 to-orange-400 bg-clip-text text-transparent flex items-center">
+                        <svg class="w-8 h-8 mr-3 text-yellow-400" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M7.5 21H2V9h5.5v12zm7.25-18h-5.5v18h5.5V3zM22 11h-5.5v10H22V11z"/>
+                        </svg>
+                        Live Leaderboard
+                    </h2>
+                    <div id="leaderboardList" class="space-y-3">
+                        <!-- Leaderboard will be populated here -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Game Night Page -->
+            <div id="gameNightPage" class="page hidden">
+                <div class="glass-effect rounded-2xl p-6 border-2 border-indigo-500/20 hover:border-indigo-500/40 transition-all duration-300">
+                    <h2 class="text-2xl font-semibold mb-6 bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent flex items-center">
+                        <svg class="w-8 h-8 mr-3 text-indigo-400" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M21,6H3A1,1 0 0,0 2,7V17A1,1 0 0,0 3,18H21A1,1 0 0,0 22,17V7A1,1 0 0,0 21,6M20,16H4V8H20V16M6,15A1,1 0 0,0 7,14A1,1 0 0,0 6,13A1,1 0 0,0 5,14A1,1 0 0,0 6,15M8,13A1,1 0 0,0 9,12A1,1 0 0,0 8,11A1,1 0 0,0 7,12A1,1 0 0,0 8,13M16,15A1,1 0 0,0 17,14A1,1 0 0,0 16,13A1,1 0 0,0 15,14A1,1 0 0,0 16,15M18,13A1,1 0 0,0 19,12A1,1 0 0,0 18,11A1,1 0 0,0 17,12A1,1 0 0,0 18,13Z"/>
+                        </svg>
+                        Game Night
+                    </h2>
+                    <div id="gamesContainer">
+                        <!-- Games will be populated here -->
+                    </div>
+                    <div id="noGamesMessage" class="text-center py-12">
+                        <div class="mb-6">
+                            <svg class="w-16 h-16 mx-auto text-gray-400 mb-4" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M21,6H3A1,1 0 0,0 2,7V17A1,1 0 0,0 3,18H21A1,1 0 0,0 22,17V7A1,1 0 0,0 21,6M20,16H4V8H20V16M6,15A1,1 0 0,0 7,14A1,1 0 0,0 6,13A1,1 0 0,0 5,14A1,1 0 0,0 6,15M8,13A1,1 0 0,0 9,12A1,1 0 0,0 8,11A1,1 0 0,0 7,12A1,1 0 0,0 8,13M16,15A1,1 0 0,0 17,14A1,1 0 0,0 16,13A1,1 0 0,0 15,14A1,1 0 0,0 16,15M18,13A1,1 0 0,0 19,12A1,1 0 0,0 18,11A1,1 0 0,0 17,12A1,1 0 0,0 18,13Z"/>
+                            </svg>
+                            <h3 class="text-xl font-semibold mb-2">No Games Scheduled</h3>
+                            <p class="text-gray-300 mb-4">Games will be posted soon by the admin</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Profile Page -->
+            <div id="profilePage" class="page hidden">
+                <div class="glass-effect rounded-2xl p-6 border-2 border-cyan-500/20 hover:border-cyan-500/40 transition-all duration-300">
+                    <h2 class="text-2xl font-semibold mb-6 bg-gradient-to-r from-cyan-400 to-blue-400 bg-clip-text text-transparent flex items-center">
+                        <svg class="w-8 h-8 mr-3 text-cyan-400" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z"/>
+                        </svg>
+                        Profile
+                    </h2>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div>
+                            <h3 class="text-lg font-semibold mb-4">User Information</h3>
+                            <div class="space-y-3">
+                                <div>
+                                    <label class="block text-sm font-medium mb-1">Username</label>
+                                    <input type="text" id="profileUsername" class="w-full p-3 bg-gray-800 rounded-lg border border-gray-700" readonly>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium mb-1">Member Since</label>
+                                    <input type="text" id="memberSince" class="w-full p-3 bg-gray-800 rounded-lg border border-gray-700" readonly>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium mb-1">Status</label>
+                                    <div class="flex items-center space-x-2">
+                                        <div class="w-3 h-3 bg-green-500 rounded-full pulse-dot"></div>
+                                        <span class="text-green-400">Online</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-semibold mb-4">Statistics</h3>
+                            <div class="space-y-3">
+                                <div class="flex justify-between">
+                                    <span>Session Time</span>
+                                    <span id="timeOnSite">0h 0m 0s</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>Total Points</span>
+                                    <span id="userPoints">0</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>Games Played</span>
+                                    <span id="gamesPlayed">0</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>Rank</span>
+                                    <span id="userRank">#1</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Admin Page -->
+            <div id="adminPage" class="page hidden">
+                <div class="space-y-6">
+                    <!-- User Management Panel -->
+                    <div class="glass-effect rounded-xl p-6">
+                        <h2 class="text-2xl font-semibold mb-6">User Management</h2>
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div>
+                                <h3 class="font-semibold mb-4">Select User</h3>
+                                <div class="space-y-3">
+                                    <select id="userSelect" class="w-full p-3 bg-gray-800 rounded-lg border border-gray-700">
+                                        <option value="">Select User</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold mb-4">Actions</h3>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <button id="kickUserBtn" class="bg-yellow-600 hover:bg-yellow-700 p-3 rounded-lg text-sm font-semibold smooth-transition hover-glow button-press">Kick User</button>
+                                    <button id="banUserBtn" class="bg-red-600 hover:bg-red-700 p-3 rounded-lg text-sm font-semibold smooth-transition hover-glow button-press">Ban User</button>
+                                    <button id="announceBtn" class="bg-purple-600 hover:bg-purple-700 p-3 rounded-lg text-sm font-semibold smooth-transition hover-glow button-press">Announce</button>
+                                    <button id="viewLogsBtn" class="bg-blue-600 hover:bg-blue-700 p-3 rounded-lg text-sm font-semibold smooth-transition hover-glow button-press">View Logs</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Game Management Panel -->
+                    <div class="glass-effect rounded-xl p-6">
+                        <h2 class="text-2xl font-semibold mb-6">Game Management</h2>
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div>
+                                <h3 class="font-semibold mb-4">Add New Game</h3>
+                                <div class="space-y-3">
+                                    <input type="text" id="gameNameInput" placeholder="Game Name" class="w-full p-3 bg-gray-800 rounded-lg border border-gray-700">
+                                    <input type="number" id="maxPlayersInput" placeholder="Max Players" min="2" max="20" class="w-full p-3 bg-gray-800 rounded-lg border border-gray-700">
+                                    <input type="text" id="gameLinkInput" placeholder="Game Link (optional)" class="w-full p-3 bg-gray-800 rounded-lg border border-gray-700">
+                                    <input type="datetime-local" id="gameTimeInput" class="w-full p-3 bg-gray-800 rounded-lg border border-gray-700">
+                                    <button id="addGameBtn" class="w-full bg-green-600 hover:bg-green-700 p-3 rounded-lg font-semibold transition-colors">Add Game</button>
+                                </div>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold mb-4">Manage Games</h3>
+                                <div id="adminGamesList" class="space-y-2 max-h-80 overflow-y-auto">
+                                    <!-- Games list will be populated here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        
+        <!-- Bottom Navigation -->
+        <nav class="fixed bottom-0 left-0 right-0 glass-effect p-4">
+            <div class="flex justify-center space-x-8 max-w-md mx-auto">
+                <button class="nav-btn flex flex-col items-center space-y-1 text-blue-400" data-page="home">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+                    </svg>
+                    <span class="text-xs">Home</span>
+                </button>
+                <button class="nav-btn flex flex-col items-center space-y-1 text-gray-400 hover:text-white transition-colors" data-page="leaderboard">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M7.5 21H2V9h5.5v12zm7.25-18h-5.5v18h5.5V3zM22 11h-5.5v10H22V11z"/>
+                    </svg>
+                    <span class="text-xs">Leaderboard</span>
+                </button>
+                <button class="nav-btn flex flex-col items-center space-y-1 text-gray-400 hover:text-white transition-colors" data-page="gameNight">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M21,6H3A1,1 0 0,0 2,7V17A1,1 0 0,0 3,18H21A1,1 0 0,0 22,17V7A1,1 0 0,0 21,6M20,16H4V8H20V16M6,15A1,1 0 0,0 7,14A1,1 0 0,0 6,13A1,1 0 0,0 5,14A1,1 0 0,0 6,15M8,13A1,1 0 0,0 9,12A1,1 0 0,0 8,11A1,1 0 0,0 7,12A1,1 0 0,0 8,13M16,15A1,1 0 0,0 17,14A1,1 0 0,0 16,13A1,1 0 0,0 15,14A1,1 0 0,0 16,15M18,13A1,1 0 0,0 19,12A1,1 0 0,0 18,11A1,1 0 0,0 17,12A1,1 0 0,0 18,13Z"/>
+                    </svg>
+                    <span class="text-xs">Game Night</span>
+                </button>
+                <button class="nav-btn flex flex-col items-center space-y-1 text-gray-400 hover:text-white transition-colors" data-page="profile">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z"/>
+                    </svg>
+                    <span class="text-xs">Profile</span>
+                </button>
+                <button id="adminNavBtn" class="nav-btn flex flex-col items-center space-y-1 text-gray-400 hover:text-white transition-colors hidden" data-page="admin">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12,1L3,5V11C3,16.55 6.84,21.74 12,23C17.16,21.74 21,16.55 21,11V5L12,1M12,7C13.4,7 14.8,8.6 14.8,10V11.5C14.8,12.6 14.4,13.5 13.5,13.5H10.5C9.6,13.5 9.2,12.6 9.2,11.5V10C9.2,8.6 10.6,7 12,7Z"/>
+                    </svg>
+                    <span class="text-xs">Admin</span>
+                </button>
+            </div>
+        </nav>
+    </div>
+    
+    <!-- Rules Modal -->
+    <div id="rulesModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center p-4 z-50">
+        <div class="glass-effect rounded-2xl p-6 w-full max-w-2xl max-h-96 overflow-y-auto">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-2xl font-semibold">Terms and Rules</h2>
+                <button id="closeRules" class="text-gray-400 hover:text-white text-2xl">&times;</button>
+            </div>
+            <div class="space-y-4 text-gray-300">
+                <div>
+                    <h3 class="font-semibold text-white mb-2">Community Guidelines</h3>
+                    <p>Be respectful to all community members and maintain a positive environment.</p>
+                </div>
+                <div>
+                    <h3 class="font-semibold text-white mb-2">Account Security</h3>
+                    <p>Keep your account credentials secure and do not share them with others.</p>
+                </div>
+                <div>
+                    <h3 class="font-semibold text-white mb-2">Fair Play</h3>
+                    <p>No cheating, exploiting, or using unauthorized tools during gameplay.</p>
+                </div>
+                <div>
+                    <h3 class="font-semibold text-white mb-2">Content Policy</h3>
+                    <p>No inappropriate, offensive, or harmful content is allowed on the platform.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Queue Modal -->
+    <div id="queueModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center p-4 z-50">
+        <div class="glass-effect rounded-2xl p-6 w-full max-w-md">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-semibold">Game Queue</h2>
+                <button id="closeQueue" class="text-gray-400 hover:text-white text-2xl">&times;</button>
+            </div>
+            <div id="queueContent" class="space-y-4">
+                <!-- Queue content will be populated here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables - Start fresh with no fake data
+        let users = [];
+        let games = [];
+        let gameQueues = {};
+        let currentUser = null;
+        let startTime = new Date();
+        let activityLog = [];
+        let liveSync = null;
+        
+        // Real-time synchronization system
+        class LiveSync {
+            constructor() {
+                this.sessionId = this.generateSessionId();
+                this.heartbeatInterval = null;
+                this.syncInterval = null;
+                this.setupStorageListener();
+                this.startHeartbeat();
+                this.startSync();
+            }
+            
+            generateSessionId() {
+                return 'session_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+            }
+            
+            setupStorageListener() {
+                window.addEventListener('storage', (e) => {
+                    if (e.key && e.key.startsWith('live_')) {
+                        this.handleStorageChange(e.key, e.newValue);
+                    }
+                });
+            }
+            
+            handleStorageChange(key, newValue) {
+                if (!newValue) return;
+                
+                try {
+                    const data = JSON.parse(newValue);
+                    
+                    switch(key) {
+                        case 'live_users':
+                            this.syncUsers(data);
+                            break;
+                        case 'live_games':
+                            this.syncGames(data);
+                            break;
+                        case 'live_queues':
+                            this.syncQueues(data);
+                            break;
+                        case 'live_announcement':
+                            this.handleAnnouncement(data);
+                            break;
+                        case 'live_activity':
+                            this.syncActivity(data);
+                            break;
+                    }
+                } catch (e) {
+                    console.error('Error parsing live sync data:', e);
+                }
+            }
+            
+            startHeartbeat() {
+                this.heartbeatInterval = setInterval(() => {
+                    this.sendHeartbeat();
+                    this.cleanupSessions();
+                }, 2000);
+            }
+            
+            startSync() {
+                this.syncInterval = setInterval(() => {
+                    this.checkGameTimers();
+                    this.updateLiveData();
+                }, 1000);
+            }
+            
+            sendHeartbeat() {
+                if (currentUser) {
+                    const sessions = this.getSessions();
+                    sessions[this.sessionId] = {
+                        username: currentUser.username,
+                        timestamp: Date.now(),
+                        isOwner: currentUser.isOwner,
+                        page: this.getCurrentPage(),
+                        joinDate: currentUser.joinDate
+                    };
+                    this.setSessions(sessions);
+                }
+            }
+            
+            getCurrentPage() {
+                const activePage = document.querySelector('.page:not(.hidden)');
+                return activePage ? activePage.id.replace('Page', '') : 'home';
+            }
+            
+            cleanupSessions() {
+                const sessions = this.getSessions();
+                const now = Date.now();
+                const timeout = 10000; // 10 seconds
+                
+                Object.keys(sessions).forEach(sessionId => {
+                    if (now - sessions[sessionId].timestamp > timeout) {
+                        delete sessions[sessionId];
+                    }
+                });
+                
+                this.setSessions(sessions);
+            }
+            
+            getSessions() {
+                return JSON.parse(localStorage.getItem('live_sessions') || '{}');
+            }
+            
+            setSessions(sessions) {
+                localStorage.setItem('live_sessions', JSON.stringify(sessions));
+            }
+            
+            getOnlineUsers() {
+                const sessions = this.getSessions();
+                const users = new Map();
+                
+                Object.values(sessions).forEach(session => {
+                    users.set(session.username, session);
+                });
+                
+                return Array.from(users.values());
+            }
+            
+            syncUsers(data) {
+                users = data.data || [];
+                this.updateUI('users');
+            }
+            
+            syncGames(data) {
+                games = data.data || [];
+                gameQueues = data.queues || {};
+                this.updateUI('games');
+            }
+            
+            syncQueues(data) {
+                gameQueues = data.data || {};
+                this.updateUI('games');
+            }
+            
+            syncActivity(data) {
+                activityLog = data.data || [];
+                this.updateUI('activity');
+            }
+            
+            handleAnnouncement(data) {
+                if (data.data && data.data.message) {
+                    this.showLiveNotification('📢 Announcement', data.data.message, 'announcement');
+                }
+            }
+            
+            updateUI(type) {
+                switch(type) {
+                    case 'users':
+                        updateLiveUsersDisplay();
+                        updateLeaderboard();
+                        if (currentUser && currentUser.isOwner) {
+                            updateUserSelect();
+                        }
+                        break;
+                    case 'games':
+                        updateGamesDisplay();
+                        break;
+                    case 'activity':
+                        updateRecentActivity();
+                        break;
+                }
+            }
+            
+            updateLiveData() {
+                // Broadcast current data state
+                this.broadcastData('live_users', users);
+                this.broadcastData('live_games', { data: games, queues: gameQueues });
+                this.broadcastData('live_activity', activityLog);
+            }
+            
+            broadcastData(key, data) {
+                localStorage.setItem(key, JSON.stringify({
+                    data: data,
+                    timestamp: Date.now(),
+                    from: this.sessionId
+                }));
+            }
+            
+            checkGameTimers() {
+                games.forEach(game => {
+                    if (!game.started && !game.notified) {
+                        const gameTime = new Date(game.startTime);
+                        const now = new Date();
+                        const timeDiff = gameTime - now;
+                        
+                        // Notify 5 minutes before
+                        if (timeDiff <= 300000 && timeDiff > 240000) {
+                            this.notifyGameStartingSoon(game);
+                            game.notified = true;
+                        }
+                        
+                        // Auto-start when time arrives
+                        if (timeDiff <= 0 && !game.started) {
+                            this.autoStartGame(game);
+                        }
+                    }
+                });
+            }
+            
+            notifyGameStartingSoon(game) {
+                const queue = gameQueues[game.id] || [];
+                if (queue.includes(currentUser.username)) {
+                    this.showLiveNotification(
+                        '⏰ Game Starting Soon!',
+                        `${game.name} starts in 5 minutes! Get ready!`,
+                        'warning'
+                    );
+                }
+            }
+            
+            autoStartGame(game) {
+                const queue = gameQueues[game.id] || [];
+                if (queue.length > 0) {
+                    game.started = true;
+                    game.actualStartTime = new Date().toISOString();
+                    
+                    // Track games played (no automatic points)
+                    queue.forEach(username => {
+                        const user = users.find(u => u.username === username);
+                        if (user) {
+                            user.gamesPlayed = (user.gamesPlayed || 0) + 1;
+                        }
+                    });
+                    
+                    // Show notification to players
+                    if (queue.includes(currentUser.username)) {
+                        this.showGameStartModal(game, queue);
+                    }
+                    
+                    // Log activity
+                    this.logActivity(`Game "${game.name}" started with ${queue.length} players`);
+                    
+                    // Clear queue
+                    gameQueues[game.id] = [];
+                    
+                    // Save data
+                    this.saveAllData();
+                }
+            }
+            
+            showGameStartModal(game, players) {
+                const modal = document.createElement('div');
+                modal.className = 'fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center p-4 z-50';
+                modal.innerHTML = `
+                    <div class="glass-effect rounded-2xl p-8 w-full max-w-lg text-center bounce-in">
+                        <div class="text-8xl mb-6">🎮</div>
+                        <h2 class="text-4xl font-bold mb-4 text-green-400">GAME TIME!</h2>
+                        <p class="text-2xl mb-4">${game.name}</p>
+                        <div class="bg-gray-800 rounded-xl p-4 mb-6">
+                            <p class="text-lg mb-2">Players: ${players.join(', ')}</p>
+                            ${game.link ? `
+                                <div class="mt-4 p-4 bg-green-600 rounded-lg">
+                                    <p class="font-bold mb-2">🔗 Game Link:</p>
+                                    <p class="text-sm break-all">${game.link}</p>
+                                </div>
+                            ` : ''}
+                        </div>
+                        <p class="text-blue-400 mb-6">Game completed!</p>
+                        <button onclick="this.parentElement.parentElement.remove()" class="bg-green-600 hover:bg-green-700 px-8 py-3 rounded-lg font-bold text-lg smooth-transition">
+                            Let's Play! 🚀
+                        </button>
+                    </div>
+                `;
+                document.body.appendChild(modal);
+                
+                // Auto-remove after 30 seconds
+                setTimeout(() => {
+                    if (modal.parentElement) {
+                        modal.remove();
+                    }
+                }, 30000);
+            }
+            
+            showLiveNotification(title, message, type = 'info') {
+                const notification = document.createElement('div');
+                notification.className = `notification-enter glass-effect rounded-lg p-4 mb-2 border-l-4 ${
+                    type === 'announcement' ? 'border-purple-500' :
+                    type === 'warning' ? 'border-yellow-500' :
+                    type === 'success' ? 'border-green-500' :
+                    'border-blue-500'
+                }`;
+                
+                notification.innerHTML = `
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h4 class="font-semibold text-sm">${title}</h4>
+                            <p class="text-xs text-gray-300 mt-1">${message}</p>
+                        </div>
+                        <button onclick="this.parentElement.parentElement.remove()" class="text-gray-400 hover:text-white ml-2">×</button>
+                    </div>
+                `;
+                
+                document.getElementById('notificationContainer').appendChild(notification);
+                
+                // Auto-remove after 8 seconds
+                setTimeout(() => {
+                    if (notification.parentElement) {
+                        notification.remove();
+                    }
+                }, 8000);
+            }
+            
+            logActivity(message) {
+                const activity = {
+                    message,
+                    timestamp: new Date().toISOString(),
+                    user: currentUser ? currentUser.username : 'System'
+                };
+                
+                activityLog.unshift(activity);
+                if (activityLog.length > 50) {
+                    activityLog = activityLog.slice(0, 50);
+                }
+                
+                this.saveAllData();
+            }
+            
+            saveAllData() {
+                localStorage.setItem('users', JSON.stringify(users));
+                localStorage.setItem('games', JSON.stringify(games));
+                localStorage.setItem('gameQueues', JSON.stringify(gameQueues));
+                localStorage.setItem('activityLog', JSON.stringify(activityLog));
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            }
+            
+            destroy() {
+                if (this.heartbeatInterval) {
+                    clearInterval(this.heartbeatInterval);
+                }
+                if (this.syncInterval) {
+                    clearInterval(this.syncInterval);
+                }
+                
+                // Remove this session
+                const sessions = this.getSessions();
+                delete sessions[this.sessionId];
+                this.setSessions(sessions);
+            }
+        }
+        
+        // Initialize data from localStorage - Only load real user data
+        function initializeData() {
+            const savedUsers = localStorage.getItem('users');
+            const savedGames = localStorage.getItem('games');
+            const savedQueues = localStorage.getItem('gameQueues');
+            const savedCurrentUser = localStorage.getItem('currentUser');
+            const savedActivity = localStorage.getItem('activityLog');
+            
+            // Only load if data exists, otherwise start fresh
+            users = savedUsers ? JSON.parse(savedUsers) : [];
+            games = savedGames ? JSON.parse(savedGames) : [];
+            gameQueues = savedQueues ? JSON.parse(savedQueues) : {};
+            currentUser = savedCurrentUser ? JSON.parse(savedCurrentUser) : null;
+            activityLog = savedActivity ? JSON.parse(savedActivity) : [];
+            
+            // Convert date strings back to Date objects for real users
+            users.forEach(user => {
+                if (typeof user.joinDate === 'string') {
+                    user.joinDate = new Date(user.joinDate);
+                }
+            });
+            
+            if (currentUser && typeof currentUser.joinDate === 'string') {
+                currentUser.joinDate = new Date(currentUser.joinDate);
+            }
+            
+            const savedStartTime = localStorage.getItem('startTime');
+            if (savedStartTime) {
+                startTime = new Date(savedStartTime);
+            } else {
+                localStorage.setItem('startTime', startTime.toISOString());
+            }
+        }
+        
+        // Error display function
+        function showError(elementId, message) {
+            const errorDiv = document.getElementById(elementId);
+            errorDiv.textContent = message;
+            errorDiv.classList.remove('hidden');
+            errorDiv.classList.add('shake');
+            setTimeout(() => {
+                errorDiv.classList.remove('shake');
+            }, 500);
+        }
+        
+        // Initialize on page load
+        window.addEventListener('load', () => {
+            initializeData();
+            if (currentUser) {
+                showApp();
+            }
+            setupEventListeners();
+        });
+        
+        // Setup all event listeners
+        function setupEventListeners() {
+            // Auth toggle
+            document.getElementById('loginTab').addEventListener('click', () => {
+                switchAuthTab('login');
+            });
+            
+            document.getElementById('signupTab').addEventListener('click', () => {
+                switchAuthTab('signup');
+            });
+            
+            // Forms
+            document.getElementById('loginForm').addEventListener('submit', handleLogin);
+            document.getElementById('signupForm').addEventListener('submit', handleSignup);
+            
+            // Username/password validation
+            document.getElementById('signupUsername').addEventListener('input', validateUsername);
+            document.getElementById('signupPassword').addEventListener('input', validatePassword);
+            document.getElementById('agreeRules').addEventListener('change', checkSignupForm);
+            
+            // Rules modal
+            document.getElementById('rulesLink').addEventListener('click', () => {
+                document.getElementById('rulesModal').classList.remove('hidden');
+                document.getElementById('rulesModal').classList.add('flex');
+            });
+            
+            document.getElementById('closeRules').addEventListener('click', () => {
+                document.getElementById('rulesModal').classList.add('hidden');
+                document.getElementById('rulesModal').classList.remove('flex');
+            });
+            
+            // Queue modal
+            document.getElementById('closeQueue').addEventListener('click', () => {
+                document.getElementById('queueModal').classList.add('hidden');
+                document.getElementById('queueModal').classList.remove('flex');
+            });
+            
+            // Navigation
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const page = btn.dataset.page;
+                    switchPage(page);
+                });
+            });
+            
+            // Logout
+            document.getElementById('logoutBtn').addEventListener('click', handleLogout);
+            
+            // Admin functions
+            setupAdminEventListeners();
+        }
+        
+        function setupAdminEventListeners() {
+            const adminBtn = document.getElementById('adminBtn');
+            if (adminBtn) {
+                adminBtn.addEventListener('click', () => switchPage('admin'));
+            }
+            
+            const kickUserBtn = document.getElementById('kickUserBtn');
+            if (kickUserBtn) {
+                kickUserBtn.addEventListener('click', kickUser);
+            }
+            
+            const banUserBtn = document.getElementById('banUserBtn');
+            if (banUserBtn) {
+                banUserBtn.addEventListener('click', banUser);
+            }
+            
+            const announceBtn = document.getElementById('announceBtn');
+            if (announceBtn) {
+                announceBtn.addEventListener('click', makeAnnouncement);
+            }
+            
+            const viewLogsBtn = document.getElementById('viewLogsBtn');
+            if (viewLogsBtn) {
+                viewLogsBtn.addEventListener('click', showUserLogs);
+            }
+            
+            const addGameBtn = document.getElementById('addGameBtn');
+            if (addGameBtn) {
+                addGameBtn.addEventListener('click', addGame);
+            }
+        }
+        
+        function switchAuthTab(tab) {
+            const loginTab = document.getElementById('loginTab');
+            const signupTab = document.getElementById('signupTab');
+            const loginForm = document.getElementById('loginForm');
+            const signupForm = document.getElementById('signupForm');
+            
+            if (tab === 'login') {
+                loginTab.classList.add('bg-blue-600', 'text-white');
+                loginTab.classList.remove('text-gray-300');
+                signupTab.classList.remove('bg-blue-600', 'text-white');
+                signupTab.classList.add('text-gray-300');
+                loginForm.classList.remove('hidden');
+                signupForm.classList.add('hidden');
+            } else {
+                signupTab.classList.add('bg-blue-600', 'text-white');
+                signupTab.classList.remove('text-gray-300');
+                loginTab.classList.remove('bg-blue-600', 'text-white');
+                loginTab.classList.add('text-gray-300');
+                signupForm.classList.remove('hidden');
+                loginForm.classList.add('hidden');
+            }
+        }
+        
+        function validateUsername(e) {
+            const username = e.target.value;
+            const status = document.getElementById('usernameStatus');
+            
+            if (username.length < 3) {
+                status.textContent = 'Username must be at least 3 characters';
+                status.className = 'text-sm mt-1 h-5 text-red-400';
+                return;
+            }
+            
+            const exists = users.some(user => user.username.toLowerCase() === username.toLowerCase());
+            if (exists) {
+                status.textContent = 'Username is already taken';
+                status.className = 'text-sm mt-1 h-5 text-red-400';
+            } else {
+                status.textContent = 'Username is available';
+                status.className = 'text-sm mt-1 h-5 text-green-400';
+            }
+            checkSignupForm();
+        }
+        
+        function validatePassword(e) {
+            const password = e.target.value;
+            const status = document.getElementById('passwordStatus');
+            
+            if (password.length < 6) {
+                status.textContent = 'Password must be at least 6 characters';
+                status.className = 'text-sm mt-1 h-5 text-red-400';
+                return;
+            }
+            
+            const hasNumber = /\d/.test(password);
+            const hasLetter = /[a-zA-Z]/.test(password);
+            
+            if (hasNumber && hasLetter) {
+                status.textContent = 'Secure password';
+                status.className = 'text-sm mt-1 h-5 text-green-400';
+            } else {
+                status.textContent = 'Password should contain letters and numbers';
+                status.className = 'text-sm mt-1 h-5 text-yellow-400';
+            }
+            checkSignupForm();
+        }
+        
+        function checkSignupForm() {
+            const username = document.getElementById('signupUsername').value;
+            const password = document.getElementById('signupPassword').value;
+            const agreed = document.getElementById('agreeRules').checked;
+            const signupBtn = document.getElementById('signupBtn');
+            
+            const usernameValid = username.length >= 3 && !users.some(user => user.username.toLowerCase() === username.toLowerCase());
+            const passwordValid = password.length >= 6;
+            
+            if (usernameValid && passwordValid && agreed) {
+                signupBtn.disabled = false;
+                signupBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            } else {
+                signupBtn.disabled = true;
+                signupBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            }
+        }
+        
+        function handleLogin(e) {
+            e.preventDefault();
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            
+            document.getElementById('loginError').classList.add('hidden');
+            
+            if (!username || !password) {
+                showError('loginError', 'Please enter both username and password');
+                return;
+            }
+            
+            const user = users.find(u => u.username === username && u.password === password);
+            if (user) {
+                currentUser = user;
+                user.online = true;
+                user.sessionStart = new Date();
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                if (liveSync) {
+                    liveSync.logActivity(`${username} logged in`);
+                }
+                showApp();
+            } else {
+                showError('loginError', 'Incorrect username or password');
+            }
+        }
+        
+        function handleSignup(e) {
+            e.preventDefault();
+            const username = document.getElementById('signupUsername').value.trim();
+            const password = document.getElementById('signupPassword').value;
+            const agreed = document.getElementById('agreeRules').checked;
+            
+            document.getElementById('signupError').classList.add('hidden');
+            
+            if (!username || !password || !agreed) {
+                showError('signupError', 'Please fill in all required fields');
+                return;
+            }
+            
+            if (users.some(user => user.username.toLowerCase() === username.toLowerCase())) {
+                showError('signupError', 'Username is already taken');
+                return;
+            }
+            
+            const newUser = {
+                username,
+                password,
+                isOwner: username.toLowerCase() === 'sam', // Only @sam gets owner privileges
+                joinDate: new Date(), // Live join date
+                online: true,
+                points: 0,
+                gamesPlayed: 0,
+                sessionStart: new Date()
+            };
+            
+            users.push(newUser);
+            currentUser = newUser;
+            localStorage.setItem('users', JSON.stringify(users));
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            
+            showApp();
+        }
+        
+        function showApp() {
+            document.getElementById('authContainer').classList.add('hidden');
+            document.getElementById('appContainer').classList.remove('hidden');
+            document.getElementById('currentUser').textContent = currentUser.username;
+            document.getElementById('profileUsername').value = currentUser.username;
+            
+            // Show live join date
+            const joinDate = new Date(currentUser.joinDate);
+            document.getElementById('memberSince').value = joinDate.toLocaleDateString() + ' at ' + joinDate.toLocaleTimeString();
+            
+            // Show owner panel only for @sam
+            if (currentUser.isOwner && currentUser.username.toLowerCase() === 'sam') {
+                document.getElementById('ownerPanel').classList.remove('hidden');
+                document.getElementById('adminNavBtn').classList.remove('hidden');
+                updateUserSelect();
+            }
+            
+            // Initialize live sync
+            liveSync = new LiveSync();
+            liveSync.logActivity(`${currentUser.username} ${users.length === 1 ? 'created account and' : ''} joined the system`);
+            
+            // Update displays
+            updateLiveUsersDisplay();
+            updateLeaderboard();
+            updateGamesDisplay();
+            updateRecentActivity();
+            startUptime();
+            startTimeTracking();
+            
+            // Regular updates
+            setInterval(() => {
+                updateLiveUsersDisplay();
+                updateLeaderboard();
+                updateGamesDisplay();
+            }, 2000);
+        }
+        
+        function switchPage(page) {
+            document.querySelectorAll('.nav-btn').forEach(b => {
+                b.classList.remove('text-blue-400');
+                b.classList.add('text-gray-400');
+            });
+            
+            const activeBtn = document.querySelector(`[data-page="${page}"]`);
+            if (activeBtn) {
+                activeBtn.classList.add('text-blue-400');
+                activeBtn.classList.remove('text-gray-400');
+            }
+            
+            document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+            document.getElementById(page + 'Page').classList.remove('hidden');
+        }
+        
+        function updateLiveUsersDisplay() {
+            if (!liveSync) return;
+            
+            const liveUsersContainer = document.getElementById('liveUsers');
+            const onlineUsers = liveSync.getOnlineUsers();
+            
+            document.getElementById('userCount').textContent = onlineUsers.length;
+            document.getElementById('activeSessions').textContent = onlineUsers.length;
+            
+            if (onlineUsers.length === 0) {
+                liveUsersContainer.innerHTML = '<p class="text-gray-400 text-center py-4">No users online</p>';
+                return;
+            }
+            
+            liveUsersContainer.innerHTML = onlineUsers.map(user => {
+                const joinDate = new Date(user.joinDate);
+                return `
+                    <div class="flex items-center justify-between bg-gradient-to-r from-gray-800/80 to-gray-700/80 p-4 rounded-xl border border-gray-600/50 hover:border-blue-500/50 transition-all duration-300 live-update backdrop-blur-sm">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-3 h-3 bg-green-500 rounded-full pulse-dot"></div>
+                            ${user.isOwner ? '<div class="crown-icon"><svg class="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm2.7-2h8.6l.9-5.4-2.1 1.8L12 8l-3.1 2.4-2.1-1.8L7.7 14z"/></svg></div>' : '<div class="member-icon"></div>'}
+                            <div>
+                                <div class="flex items-center space-x-2">
+                                    <span class="font-medium">${user.username}</span>
+                                    ${user.isOwner ? '<span class="text-xs bg-red-600 px-2 py-1 rounded">OWNER</span>' : '<span class="text-xs bg-blue-600 px-2 py-1 rounded">MEMBER</span>'}
+                                </div>
+                                <div class="text-xs text-gray-400">Joined: ${joinDate.toLocaleDateString()}</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <div class="w-2 h-2 bg-green-500 rounded-full pulse-dot"></div>
+                            <span class="text-xs text-green-400">ONLINE</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        function updateLeaderboard() {
+            const leaderboardContainer = document.getElementById('leaderboardList');
+            if (!leaderboardContainer) return;
+            
+            const onlineUsers = liveSync ? liveSync.getOnlineUsers().map(u => u.username) : [];
+            const leaderboard = [...users].sort((a, b) => (b.points || 0) - (a.points || 0));
+            
+            if (leaderboard.length === 0) {
+                leaderboardContainer.innerHTML = '<p class="text-gray-400 text-center py-8">No users registered yet</p>';
+                return;
+            }
+            
+            leaderboardContainer.innerHTML = leaderboard.map((user, index) => {
+                const isOnline = onlineUsers.includes(user.username);
+                const joinDate = new Date(user.joinDate);
+                return `
+                    <div class="flex items-center justify-between bg-gradient-to-r from-gray-800/90 to-gray-700/90 p-5 rounded-xl border-2 border-gray-600/30 hover:border-yellow-500/50 transition-all duration-300 live-update backdrop-blur-sm shadow-lg">
+                        <div class="flex items-center space-x-4">
+                            <div class="w-8 h-8 bg-gradient-to-r from-yellow-400 to-orange-500 rounded-full flex items-center justify-center font-bold text-black">
+                                ${index + 1}
+                            </div>
+                            ${user.isOwner ? '<div class="crown-icon"><svg class="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm2.7-2h8.6l.9-5.4-2.1 1.8L12 8l-3.1 2.4-2.1-1.8L7.7 14z"/></svg></div>' : '<div class="member-icon"></div>'}
+                            <div>
+                                <div class="flex items-center space-x-2">
+                                    <span class="font-medium">${user.username}</span>
+                                    ${user.isOwner ? '<span class="text-xs bg-red-600 px-2 py-1 rounded">OWNER</span>' : '<span class="text-xs bg-blue-600 px-2 py-1 rounded">MEMBER</span>'}
+                                </div>
+                                <div class="flex items-center space-x-4 mt-1">
+                                    <div class="flex items-center space-x-2">
+                                        <div class="w-2 h-2 ${isOnline ? 'bg-green-500 pulse-dot' : 'bg-gray-500'} rounded-full"></div>
+                                        <span class="text-xs ${isOnline ? 'text-green-400' : 'text-gray-400'}">${isOnline ? 'ONLINE' : 'OFFLINE'}</span>
+                                    </div>
+                                    <span class="text-xs text-gray-400">Joined: ${joinDate.toLocaleDateString()}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="font-bold">${user.points || 0} pts</div>
+                            <div class="text-xs text-gray-400">${user.gamesPlayed || 0} games</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            // Update user rank in profile
+            if (currentUser) {
+                const userRank = leaderboard.findIndex(u => u.username === currentUser.username) + 1;
+                const userRankElement = document.getElementById('userRank');
+                if (userRankElement) {
+                    userRankElement.textContent = `#${userRank}`;
+                }
+            }
+        }
+        
+        function updateGamesDisplay() {
+            const gamesContainer = document.getElementById('gamesContainer');
+            const noGamesMessage = document.getElementById('noGamesMessage');
+            const adminGamesList = document.getElementById('adminGamesList');
+            
+            // Update games today count
+            const today = new Date().toDateString();
+            const gamesToday = games.filter(game => new Date(game.startTime).toDateString() === today).length;
+            const gamesTodayElement = document.getElementById('gamesToday');
+            if (gamesTodayElement) {
+                gamesTodayElement.textContent = gamesToday;
+            }
+            
+            if (games.length === 0) {
+                if (gamesContainer) {
+                    gamesContainer.innerHTML = '';
+                }
+                if (noGamesMessage) {
+                    noGamesMessage.classList.remove('hidden');
+                }
+            } else {
+                if (noGamesMessage) {
+                    noGamesMessage.classList.add('hidden');
+                }
+                
+                if (gamesContainer) {
+                    gamesContainer.innerHTML = games.map(game => {
+                        const queueCount = gameQueues[game.id] ? gameQueues[game.id].length : 0;
+                        const isInQueue = gameQueues[game.id] && gameQueues[game.id].includes(currentUser.username);
+                        const gameTime = new Date(game.startTime);
+                        const now = new Date();
+                        const timeDiff = gameTime - now;
+                        const isStartingSoon = timeDiff <= 300000 && timeDiff > 0; // 5 minutes
+                        
+                        return `
+                            <div class="bg-gradient-to-r from-gray-800/90 to-gray-700/90 p-6 rounded-xl mb-4 border-2 ${isStartingSoon ? 'border-yellow-500 shadow-yellow-500/20 shadow-lg' : 'border-gray-600/30'} hover:border-indigo-500/50 transition-all duration-300 backdrop-blur-sm">
+                                <div class="flex justify-between items-start">
+                                    <div>
+                                        <h3 class="text-lg font-semibold text-blue-400">${game.name}</h3>
+                                        <p class="text-gray-300">Max Players: ${game.maxPlayers}</p>
+                                        <p class="text-gray-300">Starts: ${gameTime.toLocaleString()}</p>
+                                        ${isStartingSoon ? '<p class="text-yellow-400 font-bold countdown-urgent">⏰ Starting Soon!</p>' : ''}
+                                        ${game.started ? '<p class="text-green-400 font-bold">✅ Game Started</p>' : ''}
+                                        ${game.link && !game.started ? '<p class="text-gray-300">🔗 Game Link Available</p>' : ''}
+                                        ${game.link && game.started ? `<p class="text-green-400">🔗 Link: ${game.link}</p>` : ''}
+                                    </div>
+                                    <div class="flex items-center space-x-2">
+                                        <button onclick="showQueue(${game.id})" class="bg-purple-600 hover:bg-purple-700 px-3 py-2 rounded text-sm transition-colors flex items-center">
+                                            <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 24 24">
+                                                <path d="M7.5 21H2V9h5.5v12zm7.25-18h-5.5v18h5.5V3zM22 11h-5.5v10H22V11z"/>
+                                            </svg>
+                                            Queue
+                                            ${queueCount > 0 ? `<span class="queue-badge bg-red-500 text-white rounded-full px-2 py-1 text-xs ml-1">${queueCount}</span>` : ''}
+                                        </button>
+                                        ${game.started ? 
+                                            `<button class="bg-gray-500 px-4 py-2 rounded text-sm cursor-not-allowed opacity-50" disabled>Already Started</button>` :
+                                            (queueCount >= game.maxPlayers ?
+                                                `<button class="bg-yellow-600 px-4 py-2 rounded text-sm cursor-not-allowed opacity-75" disabled>Full (${queueCount}/${game.maxPlayers})</button>` :
+                                                (isInQueue ? 
+                                                    `<button onclick="leaveQueue(${game.id})" class="bg-red-600 hover:bg-red-700 px-4 py-2 rounded text-sm transition-colors">Leave Queue</button>` :
+                                                    `<button onclick="joinQueue(${game.id})" class="bg-green-600 hover:bg-green-700 px-4 py-2 rounded text-sm transition-colors ${isStartingSoon ? 'game-starting' : ''}">Join Game</button>`
+                                                )
+                                            )
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
+            
+            // Update admin games list
+            if (adminGamesList && currentUser && currentUser.isOwner) {
+                if (games.length === 0) {
+                    adminGamesList.innerHTML = '<p class="text-gray-400 text-center py-4">No games scheduled</p>';
+                } else {
+                    adminGamesList.innerHTML = games.map((game, index) => {
+                        const queueCount = gameQueues[game.id] ? gameQueues[game.id].length : 0;
+                        const gameTime = new Date(game.startTime);
+                        const now = new Date();
+                        const isPast = gameTime < now;
+                        
+                        return `
+                            <div class="bg-gray-700 p-3 rounded-lg flex justify-between items-center">
+                                <div>
+                                    <span class="font-medium">${game.name}</span>
+                                    <span class="text-sm text-gray-400 ml-2">(${game.maxPlayers} max, ${queueCount} queued)</span>
+                                    ${game.started ? '<span class="text-xs bg-green-600 px-2 py-1 rounded ml-2">STARTED</span>' : ''}
+                                    ${isPast && !game.started ? '<span class="text-xs bg-red-600 px-2 py-1 rounded ml-2">PAST DUE</span>' : ''}
+                                </div>
+                                <div class="flex space-x-2">
+                                    ${!game.started ? `<button onclick="startGame(${game.id})" class="bg-green-600 hover:bg-green-700 px-2 py-1 rounded text-xs transition-colors">Start Now</button>` : ''}
+                                    <button onclick="removeGame(${index})" class="bg-red-600 hover:bg-red-700 px-2 py-1 rounded text-xs transition-colors">Remove</button>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
+        }
+        
+        function updateRecentActivity() {
+            const recentActivityContainer = document.getElementById('recentActivity');
+            if (!recentActivityContainer) return;
+            
+            if (activityLog.length === 0) {
+                recentActivityContainer.innerHTML = '<p class="text-gray-400 text-center py-4">No recent activity</p>';
+                return;
+            }
+            
+            recentActivityContainer.innerHTML = activityLog.slice(0, 10).map(activity => `
+                <div class="flex justify-between items-center bg-gray-800 p-2 rounded">
+                    <span class="text-sm">${activity.message}</span>
+                    <span class="text-xs text-gray-400">${new Date(activity.timestamp).toLocaleTimeString()}</span>
+                </div>
+            `).join('');
+        }
+        
+        // Game functions
+        function joinQueue(gameId) {
+            const game = games.find(g => g.id === gameId);
+            if (!gameQueues[gameId]) {
+                gameQueues[gameId] = [];
+            }
+            
+            if (game.started) {
+                liveSync.showLiveNotification('❌ Game Already Started', 'This game has already begun!', 'warning');
+                return;
+            }
+            
+            if (gameQueues[gameId].length >= game.maxPlayers) {
+                liveSync.showLiveNotification('❌ Game Full', 'This game is already full!', 'warning');
+                return;
+            }
+            
+            if (!gameQueues[gameId].includes(currentUser.username)) {
+                gameQueues[gameId].push(currentUser.username);
+                liveSync.saveAllData();
+                liveSync.logActivity(`${currentUser.username} joined queue for "${game.name}"`);
+                liveSync.showLiveNotification('✅ Joined Queue', `You're now in the queue for ${game.name}!`, 'success');
+                updateGamesDisplay();
+            }
+        }
+        
+        function leaveQueue(gameId) {
+            if (gameQueues[gameId]) {
+                gameQueues[gameId] = gameQueues[gameId].filter(username => username !== currentUser.username);
+                liveSync.saveAllData();
+                const game = games.find(g => g.id === gameId);
+                liveSync.logActivity(`${currentUser.username} left queue for "${game.name}"`);
+                liveSync.showLiveNotification('👋 Left Queue', `You left the queue for ${game.name}`, 'info');
+                updateGamesDisplay();
+            }
+        }
+        
+        function showQueue(gameId) {
+            const game = games.find(g => g.id === gameId);
+            const queue = gameQueues[gameId] || [];
+            
+            document.getElementById('queueContent').innerHTML = `
+                <h3 class="font-semibold mb-3">${game.name} - Queue</h3>
+                <div class="space-y-2 max-h-48 overflow-y-auto">
+                    ${queue.length === 0 ? 
+                        '<p class="text-gray-400 text-center py-4">No players in queue</p>' :
+                        queue.map((username, index) => `
+                            <div class="flex items-center justify-between bg-gray-700 p-2 rounded">
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-sm font-medium w-6">${index + 1}.</span>
+                                    <span>${username}</span>
+                                    ${username === currentUser.username ? '<span class="text-xs bg-blue-600 px-2 py-1 rounded">YOU</span>' : ''}
+                                </div>
+                            </div>
+                        `).join('')
+                    }
+                </div>
+                <div class="mt-4 flex justify-between items-center">
+                    <span class="text-sm text-gray-400">${queue.length}/${game.maxPlayers} players</span>
+                    <span class="text-xs text-gray-500">Starts: ${new Date(game.startTime).toLocaleString()}</span>
+                </div>
+            `;
+            
+            document.getElementById('queueModal').classList.remove('hidden');
+            document.getElementById('queueModal').classList.add('flex');
+        }
+        
+        // Admin functions - Only work for @sam
+        function updateUserSelect() {
+            const userSelect = document.getElementById('userSelect');
+            if (!userSelect || !currentUser || !currentUser.isOwner) return;
+            
+            const onlineUsers = liveSync ? liveSync.getOnlineUsers().map(u => u.username) : [];
+            
+            userSelect.innerHTML = '<option value="">Select User</option>';
+            users.forEach(user => {
+                if (!user.isOwner && user.username !== currentUser.username) {
+                    const status = onlineUsers.includes(user.username) ? 'Online' : 'Offline';
+                    const joinDate = new Date(user.joinDate).toLocaleDateString();
+                    userSelect.innerHTML += `<option value="${user.username}">${user.username} (${user.points || 0} pts, joined ${joinDate}) - ${status}</option>`;
+                }
+            });
+        }
+        
+        function kickUser() {
+            if (!currentUser || !currentUser.isOwner || currentUser.username.toLowerCase() !== 'sam') {
+                alert('Access denied. Only @sam can perform this action.');
+                return;
+            }
+            
+            const username = document.getElementById('userSelect').value;
+            if (username && confirm(`Kick ${username}? They will be logged out but can log back in.`)) {
+                const user = users.find(u => u.username === username);
+                if (user) {
+                    user.online = false;
+                    Object.keys(gameQueues).forEach(gameId => {
+                        gameQueues[gameId] = gameQueues[gameId].filter(u => u !== username);
+                    });
+                    liveSync.saveAllData();
+                    liveSync.logActivity(`${username} was kicked by ${currentUser.username}`);
+                    updateUserSelect();
+                    updateGamesDisplay();
+                    liveSync.showLiveNotification('⚡ Admin Action', `${username} has been kicked!`, 'warning');
+                }
+            }
+        }
+        
+        function banUser() {
+            if (!currentUser || !currentUser.isOwner || currentUser.username.toLowerCase() !== 'sam') {
+                alert('Access denied. Only @sam can perform this action.');
+                return;
+            }
+            
+            const username = document.getElementById('userSelect').value;
+            if (username && confirm(`Ban ${username}? This will permanently remove them from the system.`)) {
+                Object.keys(gameQueues).forEach(gameId => {
+                    gameQueues[gameId] = gameQueues[gameId].filter(u => u !== username);
+                });
+                
+                users = users.filter(u => u.username !== username);
+                liveSync.saveAllData();
+                liveSync.logActivity(`${username} was banned by ${currentUser.username}`);
+                updateUserSelect();
+                updateLeaderboard();
+                updateGamesDisplay();
+                liveSync.showLiveNotification('🔨 Admin Action', `${username} has been banned!`, 'warning');
+            }
+        }
+        
+        function makeAnnouncement() {
+            if (!currentUser || !currentUser.isOwner || currentUser.username.toLowerCase() !== 'sam') {
+                alert('Access denied. Only @sam can make announcements.');
+                return;
+            }
+            
+            const message = prompt('Enter announcement message:');
+            if (message && message.trim()) {
+                const announcement = {
+                    message: message.trim(),
+                    from: currentUser.username,
+                    timestamp: Date.now()
+                };
+                
+                localStorage.setItem('live_announcement', JSON.stringify({
+                    data: announcement,
+                    timestamp: Date.now()
+                }));
+                
+                liveSync.logActivity(`Announcement by ${currentUser.username}: ${message.trim()}`);
+                liveSync.showLiveNotification('📢 Announcement', message.trim(), 'announcement');
+            }
+        }
+        
+        function showUserLogs() {
+            if (!currentUser || !currentUser.isOwner || currentUser.username.toLowerCase() !== 'sam') {
+                alert('Access denied. Only @sam can view logs.');
+                return;
+            }
+            
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50';
+            modal.innerHTML = `
+                <div class="glass-effect rounded-2xl p-6 w-full max-w-4xl max-h-96">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-2xl font-semibold">Activity Logs</h2>
+                        <button onclick="this.parentElement.parentElement.parentElement.remove()" class="text-gray-400 hover:text-white text-2xl">&times;</button>
+                    </div>
+                    <div class="overflow-y-auto max-h-80 space-y-2">
+                        ${activityLog.length === 0 ? 
+                            '<p class="text-gray-400 text-center py-8">No logs available</p>' :
+                            activityLog.map(log => `
+                                <div class="bg-gray-800 p-3 rounded-lg">
+                                    <div class="flex justify-between items-start">
+                                        <p class="text-white">${log.message}</p>
+                                        <span class="text-xs text-gray-400">${new Date(log.timestamp).toLocaleString()}</span>
+                                    </div>
+                                </div>
+                            `).join('')
+                        }
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+        
+        function addGame() {
+            if (!currentUser || !currentUser.isOwner || currentUser.username.toLowerCase() !== 'sam') {
+                alert('Access denied. Only @sam can add games.');
+                return;
+            }
+            
+            const name = document.getElementById('gameNameInput').value.trim();
+            const maxPlayers = parseInt(document.getElementById('maxPlayersInput').value);
+            const link = document.getElementById('gameLinkInput').value.trim();
+            const startTime = document.getElementById('gameTimeInput').value;
+            
+            if (!name || !maxPlayers || !startTime) {
+                alert('Please fill in all required fields!');
+                return;
+            }
+            
+            if (maxPlayers < 2 || maxPlayers > 20) {
+                alert('Max players must be between 2 and 20!');
+                return;
+            }
+            
+            const gameTime = new Date(startTime);
+            if (gameTime <= new Date()) {
+                alert('Game time must be in the future!');
+                return;
+            }
+            
+            const newGame = {
+                name,
+                maxPlayers,
+                link: link || null,
+                startTime: gameTime.toISOString(),
+                id: Date.now(),
+                notified: false,
+                started: false
+            };
+            
+            games.push(newGame);
+            liveSync.saveAllData();
+            liveSync.logActivity(`Game "${name}" scheduled for ${gameTime.toLocaleString()}`);
+            updateGamesDisplay();
+            
+            // Clear form
+            document.getElementById('gameNameInput').value = '';
+            document.getElementById('maxPlayersInput').value = '';
+            document.getElementById('gameLinkInput').value = '';
+            document.getElementById('gameTimeInput').value = '';
+            
+            liveSync.showLiveNotification('✅ Game Added', `${name} has been scheduled!`, 'success');
+        }
+        
+        function startGame(gameId) {
+            if (!currentUser || !currentUser.isOwner || currentUser.username.toLowerCase() !== 'sam') {
+                alert('Access denied. Only @sam can start games.');
+                return;
+            }
+            
+            const game = games.find(g => g.id === gameId);
+            const queue = gameQueues[gameId] || [];
+            
+            if (queue.length === 0) {
+                alert('No players in queue!');
+                return;
+            }
+            
+            if (confirm(`Start ${game.name} with ${queue.length} players?`)) {
+                liveSync.autoStartGame(game);
+            }
+        }
+        
+        function removeGame(gameIndex) {
+            if (!currentUser || !currentUser.isOwner || currentUser.username.toLowerCase() !== 'sam') {
+                alert('Access denied. Only @sam can remove games.');
+                return;
+            }
+            
+            if (confirm('Are you sure you want to remove this game?')) {
+                const game = games[gameIndex];
+                delete gameQueues[game.id];
+                games.splice(gameIndex, 1);
+                liveSync.saveAllData();
+                liveSync.logActivity(`Game "${game.name}" was removed by ${currentUser.username}`);
+                updateGamesDisplay();
+            }
+        }
+        
+        function handleLogout() {
+            if (confirm('Are you sure you want to logout?')) {
+                if (currentUser) {
+                    currentUser.online = false;
+                    Object.keys(gameQueues).forEach(gameId => {
+                        gameQueues[gameId] = gameQueues[gameId].filter(username => username !== currentUser.username);
+                    });
+                    if (liveSync) {
+                        liveSync.logActivity(`${currentUser.username} logged out`);
+                    }
+                }
+                
+                if (liveSync) {
+                    liveSync.destroy();
+                    liveSync = null;
+                }
+                
+                currentUser = null;
+                localStorage.setItem('currentUser', 'null');
+                document.getElementById('appContainer').classList.add('hidden');
+                document.getElementById('authContainer').classList.remove('hidden');
+                
+                // Reset forms
+                document.getElementById('loginUsername').value = '';
+                document.getElementById('loginPassword').value = '';
+                document.getElementById('signupUsername').value = '';
+                document.getElementById('signupPassword').value = '';
+                document.getElementById('agreeRules').checked = false;
+                document.getElementById('usernameStatus').textContent = '';
+                document.getElementById('passwordStatus').textContent = '';
+            }
+        }
+        
+        function startUptime() {
+            setInterval(() => {
+                const now = new Date();
+                const diff = now - startTime;
+                const hours = Math.floor(diff / 3600000);
+                const minutes = Math.floor((diff % 3600000) / 60000);
+                const seconds = Math.floor((diff % 60000) / 1000);
+                
+                const uptimeElement = document.getElementById('uptime');
+                if (uptimeElement) {
+                    uptimeElement.textContent = 
+                        `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                }
+            }, 1000);
+        }
+        
+        function startTimeTracking() {
+            setInterval(() => {
+                if (currentUser && currentUser.sessionStart) {
+                    const now = new Date();
+                    const sessionTime = now - new Date(currentUser.sessionStart);
+                    const hours = Math.floor(sessionTime / 3600000);
+                    const minutes = Math.floor((sessionTime % 3600000) / 60000);
+                    const seconds = Math.floor((sessionTime % 60000) / 1000);
+                    
+                    const timeOnSiteElement = document.getElementById('timeOnSite');
+                    const userPointsElement = document.getElementById('userPoints');
+                    const gamesPlayedElement = document.getElementById('gamesPlayed');
+                    
+                    if (timeOnSiteElement) {
+                        timeOnSiteElement.textContent = `${hours}h ${minutes}m ${seconds}s`;
+                    }
+                    
+                    if (userPointsElement) {
+                        userPointsElement.textContent = currentUser.points || 0;
+                    }
+                    
+                    if (gamesPlayedElement) {
+                        gamesPlayedElement.textContent = currentUser.gamesPlayed || 0;
+                    }
+                }
+            }, 1000);
+        }
+        
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', () => {
+            if (liveSync) {
+                liveSync.destroy();
+            }
+        });
+        
+        // Global functions for onclick handlers
+        window.joinQueue = joinQueue;
+        window.leaveQueue = leaveQueue;
+        window.showQueue = showQueue;
+        window.startGame = startGame;
+        window.removeGame = removeGame;
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'96c106c9c7af4052',t:'MTc1NDY3NzIxMy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
